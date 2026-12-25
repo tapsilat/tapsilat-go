@@ -41,8 +41,13 @@ type ElementsSessionCreateRequest struct {
 	Mode int32 `json:"mode,omitempty"`
 	// SaveCard lets the buyer save the card on a pay session.
 	SaveCard bool `json:"save_card,omitempty"`
+	// CardID pays with a saved card of the order's customer on a pay session: the card sheet shows
+	// that card and asks only for its CVC. It cannot be combined with SaveCard.
+	CardID string `json:"card_id,omitempty"`
 }
 
+// ElementsCardSummary is the card a session used. For a session created with a CardID, ID is that
+// card and ExpMonth and ExpYear are 0.
 type ElementsCardSummary struct {
 	ID       string `json:"id,omitempty"`
 	Brand    string `json:"brand"`
@@ -51,6 +56,8 @@ type ElementsCardSummary struct {
 	ExpYear  int32  `json:"exp_year"`
 }
 
+// ElementsError says why a session's last attempt failed. The code card_unavailable means the saved
+// card was deleted after the session was created: nothing was charged and the session is failed.
 type ElementsError struct {
 	Code      string `json:"code"`
 	Message   string `json:"message"`

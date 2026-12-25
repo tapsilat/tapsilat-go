@@ -83,6 +83,39 @@ func TestCreateElementsSession(t *testing.T) {
 	assert.Equal(t, "https://checkout.tapsilat.dev", session.ElementsBaseURL)
 }
 
+func TestCreateElementsSessionSendsCardIDOnlyWhenSet(t *testing.T) {
+	tests := []struct {
+		name   string
+		cardID string
+		body   map[string]any
+	}{
+		{
+			name:   "WithCardID",
+			cardID: "card-1",
+			body:   map[string]any{"purpose": "pay", "order_reference_id": "order-ref-1", "card_id": "card-1"},
+		},
+		{
+			name: "WithoutCardID",
+			body: map[string]any{"purpose": "pay", "order_reference_id": "order-ref-1"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server, call := elementsServer(t, http.StatusOK, `{"id":"es_test_1","client_secret":"es_test_1_secret_x"}`)
+			api := tapsilat.NewCustomAPI(server.URL, "token_123")
+
+			_, err := api.CreateElementsSession(context.Background(), tapsilat.ElementsSessionCreateRequest{
+				Purpose:          tapsilat.ElementsPurposePay,
+				OrderReferenceID: "order-ref-1",
+				CardID:           tt.cardID,
+			})
+			require.NoError(t, err)
+			assert.Equal(t, tt.body, call.body)
+		})
+	}
+}
+
 func TestCreateElementsSessionTokenize(t *testing.T) {
 	server, call := elementsServer(t, http.StatusOK, `{"id":"es_test_1","purpose":"tokenize","status":"requires_payment_method","user_id":"user_123","client_secret":"es_test_1_secret_x"}`)
 	api := tapsilat.NewCustomAPI(server.URL, "token_123")

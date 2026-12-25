@@ -666,6 +666,8 @@ if err == nil && outcome.Status == tapsilat.ElementsStatusSucceeded {
 
 A `pay` session needs `OrderReferenceID`. A `tokenize` session saves a card for `UserID`, with `Mode` set to `ElementsModeSecure` (3D Secure), `ElementsModeHalfSecure` or `ElementsModeNonSecure`. `CancelElementsSession(ctx, id)` cancels a session that is still waiting for a card; a session that is confirming or has completed comes back unchanged.
 
+To pay with a saved card, set `CardID` on a `pay` session to a saved card of the order's customer. The card sheet then shows that card and asks only for its CVC. `CardID` cannot be combined with `SaveCard: true`. On success `Card.ID` is that card, and `Card.ExpMonth` and `Card.ExpYear` are 0. If the card was deleted after the session was created, the session is `failed` with `LastError.Code` `card_unavailable` and nothing was charged.
+
 The client secret is returned only by `CreateElementsSession`. `ElementsSessionWithSecret` prints it as `[redacted]` with `fmt`, and JSON encoding keeps it, so you can still send it to the app. Elements errors carry a stable `Code` (for example `elements_not_enabled`, `session_not_found`) and `Retryable` on `APIError`.
 
 ### Subscription Operations
