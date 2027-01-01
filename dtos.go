@@ -1287,10 +1287,15 @@ type SubscriptionCreateRequest struct {
 	PaymentDate int `json:"payment_date,omitempty"`
 	// Deprecated: Period is the legacy day-count cadence. Use Interval and
 	// IntervalCount for new subscriptions.
-	Period     int              `json:"period,omitempty"`
-	SuccessURL string           `json:"success_url,omitempty"`
-	Title      string           `json:"title,omitempty"`
-	User       SubscriptionUser `json:"user"`
+	Period int `json:"period,omitempty"`
+	// RedirectFailureURL and RedirectSuccessURL are where checkout sends the
+	// customer after the first order. SuccessURL and FailureURL receive the
+	// payment notification.
+	RedirectFailureURL string           `json:"redirect_failure_url,omitempty"`
+	RedirectSuccessURL string           `json:"redirect_success_url,omitempty"`
+	SuccessURL         string           `json:"success_url,omitempty"`
+	Title              string           `json:"title,omitempty"`
+	User               SubscriptionUser `json:"user"`
 }
 
 // SubscriptionRedirectRequest represents the request payload for redirecting a subscription

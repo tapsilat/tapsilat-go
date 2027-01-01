@@ -703,8 +703,10 @@ func main() {
 		IntervalCount:       1,
 		Cycle:               0,
 		ExternalReferenceID: "ext_sub_123",
-		SuccessURL:          "https://example.com/success",
-		FailureURL:          "https://example.com/failure",
+		SuccessURL:          "https://example.com/webhooks/success", // notified of the payment
+		FailureURL:          "https://example.com/webhooks/failure",
+		RedirectSuccessURL:  "https://example.com/success", // where the customer returns
+		RedirectFailureURL:  "https://example.com/failure",
 		CardID:              "card_token_123",
 		Billing: tapsilat.SubscriptionBilling{
 			Address:     "Istanbul",

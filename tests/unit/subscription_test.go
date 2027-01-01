@@ -37,6 +37,22 @@ func TestSubscriptionCreateRequestJSON(t *testing.T) {
 		assert.NotContains(t, string(body), `"card_id"`)
 	})
 
+	t.Run("SendsNotificationAndRedirectURLsSeparately", func(t *testing.T) {
+		body, err := json.Marshal(tapsilat.SubscriptionCreateRequest{
+			SuccessURL: "https://shop.test/hook", FailureURL: "https://shop.test/hook",
+			RedirectSuccessURL: "https://shop.test/ok", RedirectFailureURL: "https://shop.test/fail",
+		})
+		require.NoError(t, err)
+		assert.JSONEq(t, `{
+			"billing": {},
+			"failure_url": "https://shop.test/hook",
+			"redirect_failure_url": "https://shop.test/fail",
+			"redirect_success_url": "https://shop.test/ok",
+			"success_url": "https://shop.test/hook",
+			"user": {}
+		}`, string(body))
+	})
+
 	t.Run("PreservesLegacyPeriodContract", func(t *testing.T) {
 		payload := tapsilat.SubscriptionCreateRequest{
 			Amount:      100,
